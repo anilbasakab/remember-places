@@ -1,7 +1,7 @@
 # Remember Places: handover notes for Claude Code
 
 This is Anil Basak's personal map of Patna, served by GitHub Pages at
-https://rememberplaces.duckdns.org (DuckDNS A record → 185.199.108.153).
+https://anilbasakab.duckdns.org (DuckDNS A record → 185.199.108.153).
 It was built in a claude.ai cloud session; this file tells a new session
 what exists and what to do next. The owner is not a programmer. Explain
 steps plainly and do the work yourself where you can.
@@ -44,7 +44,7 @@ to local paths before re-running.
    - Google places and routes are drawn only while a Google base layer is on (their terms). A rejected key switches back to the OSM map and the settings box says why.
    - Google made the old Directions API and Places API "legacy" on 1 Mar 2025, so the key needs **Maps JavaScript API, Routes API and Places API (New)**.
    Original request:
-   - He creates a Google Cloud API key restricted to `rememberplaces.duckdns.org`, with the Maps JavaScript, Directions and Places APIs, and a usage cap so nothing is billed. Never ask him to paste the key in chat; add a settings box in the page that stores it in localStorage, or have him put it in a config file himself.
+   - He creates a Google Cloud API key restricted to `anilbasakab.duckdns.org`, with the Maps JavaScript, Directions and Places APIs, and a usage cap so nothing is billed. Never ask him to paste the key in chat; add a settings box in the page that stores it in localStorage, or have him put it in a config file himself.
    - Keep our own layers (NH/SH/city colours, landmarks, chowks, sketch, quiz) drawn on top. Use Google for search, Directions (exact distance and live traffic), embedded Street View and the traffic layer.
    - Google's terms: no caching of Google tiles, and no extracting Google road geometry.
 3. **Bihar map + route sketch: built 7 Nov 2026.**

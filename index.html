@@ -1297,7 +1297,7 @@ function gReady() {
   if (G.p) return G.p;
   G.state = "loading";
   G.p = new Promise((res) => {
-    window.gm_authFailure = () => { res(false); gFail("Google did not accept the API key. Check that it is restricted to rememberplaces.duckdns.org and that the Maps JavaScript API is enabled, then save it again under Google Maps ⚙."); };
+    window.gm_authFailure = () => { res(false); gFail("Google did not accept the API key. Check that it is restricted to anilbasakab.duckdns.org and that the Maps JavaScript API is enabled, then save it again under Google Maps ⚙."); };
     window.__gmInit = async () => {
       try {
         await google.maps.importLibrary("maps");
@@ -1618,7 +1618,7 @@ function gSettingsView() {
   <ol class="gsteps">
     <li>Open <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a>, create a project and add a billing account. Google asks for a card, but this map's use stays inside the free monthly allowance.</li>
     <li>In <em>APIs &amp; Services → Library</em>, enable <strong>Maps JavaScript API</strong>, <strong>Routes API</strong> and <strong>Places API (New)</strong>.</li>
-    <li>In <em>Credentials</em>, create an API key. Under <em>Application restrictions</em> choose <em>Websites</em> and add <code>https://rememberplaces.duckdns.org/*</code>. Under <em>API restrictions</em> allow only the three APIs above.</li>
+    <li>In <em>Credentials</em>, create an API key. Under <em>Application restrictions</em> choose <em>Websites</em> and add <code>https://anilbasakab.duckdns.org/*</code>. Under <em>API restrictions</em> allow only the three APIs above.</li>
     <li>In <em>Quotas</em>, set daily caps: Maps JavaScript map loads 300, Routes compute-routes 150, Places autocomplete 300, Place details 100, Street View 150. Add a budget alert of ₹100 in <em>Billing → Budgets</em>.</li>
     <li>Copy the key and paste it in the box above.</li>
   </ol></div>`;

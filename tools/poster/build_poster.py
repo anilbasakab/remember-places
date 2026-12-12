@@ -133,7 +133,8 @@ NEW_BYPASS = (85.10, 85.20, 25.575, 25.598)  # NH22 counts as the bypass only he
 
 def key_index(tags, geom):
     for i, (_, names, ref, _) in enumerate(KEY_ROADS):
-        if tags.get("name") in names:
+        if tags.get("name") in names and not (
+                tags["name"].startswith("Birchand") and any(p["lon"] < 85.1243 for p in geom)):
             return i
         if (ref and tags.get("highway") == "trunk" and ref in tags.get("ref", "").split(";")
                 and all(NEW_BYPASS[0] < p["lon"] < NEW_BYPASS[1] and NEW_BYPASS[2] < p["lat"] < NEW_BYPASS[3] for p in geom)):
@@ -219,7 +220,7 @@ def road_labels(board, full):
             continue
         t = "?" * 8 if BLANK else label
         placed = []
-        for size in (full, full * 0.82, full * 0.66):
+        for size in (full, full * 0.82, full * 0.66, full * 0.52):
             if placed:
                 break
             tw = width(t, size, True)
@@ -238,11 +239,11 @@ def road_labels(board, full):
                 span = max(math.dist(p, m) for p in near)
                 off = sum(abs((p[0] - m[0]) * math.sin(ang) - (p[1] - m[1]) * math.cos(ang)) for p in near) / len(near)
                 cand.append((off - span * 0.15, m, ang))
-            for _, m, ang in sorted(cand, key=lambda c: c[0]):
+            for side, (_, m, ang) in [(s, c) for s in (1, -1) for c in sorted(cand, key=lambda c: c[0])]:
                 nx, ny = math.sin(ang), -math.cos(ang)
                 if ny > 0:
                     nx, ny = -nx, -ny
-                c = (m[0] + nx * size * 0.75, m[1] + ny * size * 0.75)
+                c = (m[0] + side * nx * size * 0.75, m[1] + side * ny * size * 0.75)
                 n = max(1, int(tw / size))
                 boxes = []
                 for k in range(n + 1):
@@ -341,9 +342,13 @@ def place_labels(view, big, small, hindi_size, items, pins_size, road_size, skip
         stars.append(f'<polygon points="{star}" fill="#e11d48" stroke="#111" stroke-width="0.6"/>')
         if not place(p, [(name, pins_size), (hi, pins_size * 0.8)], "#be123c", True, "#be123c"):
             lost.append(name)
-    roads = road_labels(board, road_size)
-    order = sorted(todo, key=lambda t: (not t[0]["star"], t[0]["group"] == "loc"))
+    # a few crowded places get their names in before the road names, to stay next to the dot
+    early = lambda i: i["name"].startswith(("PMCH", "District Guest House", "School Examination"))
+    order = sorted(todo, key=lambda t: (not early(t[0]), not t[0]["star"], t[0]["group"] == "loc"))
+    roads = None
     for it, p in order:
+        if roads is None and not early(it):
+            roads = road_labels(board, road_size)
         marks.append(marker(*p, it["group"], 2.4 if it["star"] else 1.8))
         size = big if it["star"] else small
         name = "........" if BLANK else it["name"]
@@ -351,7 +356,7 @@ def place_labels(view, big, small, hindi_size, items, pins_size, road_size, skip
             name = name.upper()
         if skip and not it["star"] and skip(it):
             continue  # dot only here; named in the enlarged view
-        lines = [(name, size)]
+        lines = [(part, size) for part in name.split("\n")]
         if it["star"] and it["hi"] and not BLANK:
             lines.append((it["hi"], hindi_size))
         bold = it["star"] or it["group"] == "loc"
@@ -359,6 +364,8 @@ def place_labels(view, big, small, hindi_size, items, pins_size, road_size, skip
         # try full size first, then slightly smaller where the city is crowded
         if not any(place(p, [(a, s * k) for a, s in lines], colour, bold, colour) for k in (1, 0.85, 0.72)):
             lost.append(it["name"])
+    if roads is None:
+        roads = road_labels(board, road_size)
     if lost:
         print("no room for:", lost)
     return roads + "".join(leaders + marks + stars + labels)
@@ -432,17 +439,16 @@ for i, (kind, t, colour, sq) in enumerate(rows):
     if kind == "head":
         svg.append(text(x, y, t, size * 1.12, colour, True, halo=False))
     else:
-        shown = "................" if BLANK else t
-        while width(shown, size) > iw / NCOL - 11:
-            shown = shown[:-2] + "…"
-        svg.append(text(x, y, shown, size, "#222", halo=False))
+        shown = "................" if BLANK else t.replace("\n", " ")
+        fit = min(size, size * (iw / NCOL - 13) / width(shown, size))
+        svg.append(text(x, y, shown, round(fit, 2), "#222", halo=False))
         svg.append(text(x + iw / NCOL - 5, y, sq, size, "#666", anchor="end", halo=False))
     n += 1
 if col >= NCOL:
     print("index overflowed")
 svg.append("</svg>")
 
-name = "patna-a0-v2-blank" if BLANK else "patna-a0-v2"
+name = "patna-a0-v4-blank" if BLANK else "patna-a0-v4"
 page = OUT / (name + ".html")
 page.write_text('<!doctype html><meta charset="utf-8"><style>@page{size:1189mm 841mm;margin:0}'
                 'body{margin:0}svg{display:block}</style>' + "".join(svg), encoding="utf-8")

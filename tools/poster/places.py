@@ -23,17 +23,18 @@ def g(group, rows):
 PLACES = (
     g("chowk", [
         ("Income Tax Golambar", 1), ("Dak Bungalow Chowk", 1), ("Kargil Chowk", 1),
-        ("Station Golambar", 1), ("Hartali Mor", 1), ("R Block Chowk", 1), ("Zero Mile", 1),
-        ("Saguna Mor", 1), ("Boring Road Chowk", 0), ("Kotwali Chowk", 0),
-        ("JP Golambar", 0, (25.61639, 85.14206)), ("Patliputra Golambar", 0), ("Rajapur Pul", 0),
-        ("Sheikhpura Mor", 0), ("Raja Bazar", 0), ("Ashiana Mor", 0), ("Gola Road Mor", 0),
-        ("Rajendra Nagar Golambar", 0), ("Bhikhna Pahari", 0), ("Chiraiyatand Flyover", 0),
+        ("Station Golambar", 1), ("Hartali Mor", 1, (25.60698, 85.11723), "हड़ताली मोड़"), ("R Block Chowk", 1, (25.60030, 85.12601), "आर ब्लॉक चौराहा"), ("Zero Mile", 1),
+        ("Saguna Mor", 1), ("Boring Road Chowk", 0), ("Kotwali Chowk", 0, (25.61066, 85.13410)),
+        ("JP Golambar", 0, (25.61639, 85.14206)), ("Patliputra Golambar", 0, (25.62831, 85.11090)), ("Rajapur Pul", 0),
+        ("Sheikhpura Mor", 0, (25.60423, 85.09351)), ("Raja Bazar", 0), ("Ashiana Mor", 0), ("Gola Road Mor", 0),
+        ("Dinkar Golambar", 0, (25.61087, 85.15955)), ("Bhikhna Pahari", 0, (25.61506, 85.16576)), ("Chiraiyatand Flyover", 0),
         ("Anisabad Golambar", 0, (25.58528, 85.09588)),
     ]) +
     g("govt", [
         ("Main Secretariat", 1), ("Vikas Bhawan", 1),
-        ("Patna High Court", 1), ("Bihar Vidhan Sabha", 1), ("Raj Bhavan", 1),
-        ("Patna Collectorate", 1), ("Samrat Ashok Convention Centre", 0),
+        ("Patna High Court", 1), ("Bihar Vidhan Sabha", 1, (25.59890, 85.11880), "बिहार विधान सभा"), ("Raj Bhavan", 1),
+        ("Patna Collectorate", 1),
+        ("District Guest House\n(Circuit House)", 1, (25.60259, 85.12627), "जिला अतिथि गृह"), ("Samrat Ashok Convention Centre", 0),
         ("Patna Municipal Corporation", 0, (25.6093, 85.13502)),
         ("City Civil Court", 0, (25.6059, 85.20873)),
         ("School Examination Board", 0, (25.60887, 85.13403)),
@@ -52,7 +53,7 @@ PLACES = (
     ]) +
     g("metro", [
         ("ISBT metro", 0, (25.57632, 85.18975)), ("Zero Mile metro", 0, (25.58567, 85.18675)),
-        ("Bhootnath metro", 0, (25.58547, 85.17358)), ("Khemnichak metro", 0, (25.58475, 85.16359)),
+        ("Bhootnath metro", 0, (25.58547, 85.17358)), ("Khemnichak metro (no stop yet)", 0, (25.58475, 85.16359)),
         ("Malahi Pakri metro", 0, (25.59351, 85.15712)),
     ]) +
     g("ghosp", [
@@ -92,10 +93,10 @@ PLACES = (
         ("Padri Ki Haveli", 0, (25.60123, 85.21942)),
     ]) +
     g("edu", [
-        ("Patna University", 0), ("NIT Patna", 0),
+        ("Patna University", 0, (25.62165, 85.16438)), ("NIT Patna", 0),
         ("A.N. College", 0, (25.61875, 85.11004)),
         ("Patna Women's College", 0, (25.61132, 85.12498)),
-        ("Chanakya Law University", 0, (25.59393, 85.13334)),
+        ("Chanakya National Law University", 0, (25.59393, 85.13334)),
     ]) +
     g("loc", [
         ("Kankarbagh", 1), ("Rajendra Nagar", 1), ("Patliputra Colony", 1), ("Gardanibagh", 1),
@@ -113,7 +114,7 @@ KEY_ROADS = [
     ("ASHOK RAJPATH", ["Ashok Raj Path", "Ashok Rajpath"], None, "#b91c1c"),
     ("BAILEY ROAD", ["Bailey Road", "Bailey Road Flyover"], None, "#d97706"),
     ("NEW BYPASS", [], "NH22", "#7c3aed"),
-    ("KANKARBAGH MAIN RD – KUMHRAR RD", ["Kankarbagh Main Road", "kankarbagh main road", "Kumhrar Road"], None, "#be185d"),
+    ("OLD BYPASS (KANKARBAGH MAIN ROAD)", ["Kankarbagh Main Road", "kankarbagh main road", "Kumhrar Road"], None, "#be185d"),
     ("ATAL PATH", ["Atal Path", "Atal Path Flyover"], None, "#15803d"),
     ("AIIMS–DIGHA ELEVATED ROAD", ["AIIMS- Digha elevated road"], None, "#1d4ed8"),
     ("BORING ROAD", ["Boring Road"], None, "#a16207"),

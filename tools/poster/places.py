@@ -38,6 +38,8 @@ PLACES = (
         ("City Civil Court", 0, (25.6059, 85.20873)),
         ("School Examination Board", 0, (25.60887, 85.13403)),
         ("Technology Bhawan", 0, (25.60649, 85.1149)),
+        ("Sardar Patel Bhawan (Police HQ)", 1, (25.60473, 85.0977), "सरदार पटेल भवन"),
+        ("Bihar Vidhan Parishad", 0, (25.60014, 85.11813)),
     ]) +
     g("transport", [
         ("Patna Junction", 1), ("Rajendra Nagar Terminal", 1), ("Patliputra Junction", 1),
@@ -55,6 +57,7 @@ PLACES = (
     ]) +
     g("ghosp", [
         ("PMCH", 1), ("NMCH", 1, (25.60257, 85.19836), "एनएमसीएच"), ("IGIMS", 1), ("AIIMS Patna", 1),
+        ("LNJP Orthopaedic Hospital", 0, (25.60683, 85.10163)),
         ("Guru Gobind Singh Hospital", 0, (25.59968, 85.21425)),
         ("New Gardiner Road Hospital", 0, (25.61029, 85.13091)),
         ("RMRIMS", 0, (25.59975, 85.19752)),
@@ -66,12 +69,16 @@ PLACES = (
         ("Paras HMRI Hospital", 1, (25.60558, 85.08256), "पारस अस्पताल"),
         ("Jay Prabha Medanta", 1, (25.59889, 85.1529), "मेदांता"),
         ("Ruban Memorial Hospital", 1, (25.62767, 85.11193), "रुबन अस्पताल"),
+        ("Mediversal Hospital", 0, (25.59773, 85.15747)),
+        ("Big Apollo Spectra", 0, (25.58781, 85.19593)),
         ("Ford Hospital", 0, (25.58424, 85.16302)), ("Sahyog Hospital", 0, (25.6291, 85.10827)),
         ("Jagdish Memorial Hospital", 0, (25.59899, 85.15728)),
     ]) +
     g("ground", [
         ("Gandhi Maidan", 1), ("Patna Zoo", 1), ("Eco Park", 0), ("Moin-ul-Haq Stadium", 0),
         ("Patliputra Sports Complex", 0, (25.59509, 85.15355)),
+        ("Veterinary College Ground", 0, (25.59779, 85.08483)),
+        ("Sanjay Gandhi Stadium", 0, (25.59474, 85.11606)),
         ("Buddha Smriti Park", 0, (25.60616, 85.13597)),
     ]) +
     g("sight", [
@@ -80,6 +87,7 @@ PLACES = (
         ("Patna Museum", 0), ("Indira Gandhi Planetarium", 0), ("Bapu Tower", 0),
         ("Science Centre", 0, (25.61631, 85.14108)), ("Gandhi Museum", 0, (25.62089, 85.14243)),
         ("Kumhrar", 0), ("Agam Kuan", 0), ("Sadaquat Ashram", 0),
+        ("Badi Patan Devi", 0, (25.60495, 85.20603)),
         ("Khuda Bakhsh Library", 0, (25.61935, 85.16258)),
         ("Padri Ki Haveli", 0, (25.60123, 85.21942)),
     ]) +

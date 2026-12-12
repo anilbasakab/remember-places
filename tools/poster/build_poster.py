@@ -47,29 +47,35 @@ ELEMENTS = json.loads(CACHE.read_text(encoding="utf-8"))["elements"]
 
 # ---------- page layout, all in millimetres ----------
 W, H = 1189, 841
-LNG0, LNG1, LAT0, LAT1 = 85.014, 85.284, 25.554, 25.672
-MAP = (12, 40, 1165, 0)
-KX = math.cos(math.radians(25.6))
+MAP = (12, 40, 1165, 789)  # x, y, width, height
+# (longitude, mm from left) and (latitude, mm from top) inside the map frame.
+# The map is NOT to scale: the central city is stretched, the outskirts squeezed.
+XS = [(85.018, 0), (85.040, 48), (85.075, 165), (85.095, 280), (85.110, 400), (85.125, 525),
+      (85.140, 660), (85.152, 745), (85.170, 840), (85.190, 915), (85.210, 990), (85.235, 1060), (85.276, 1165)]
+YS = [(25.672, 0), (25.650, 62), (25.635, 140), (25.625, 232), (25.615, 345), (25.605, 462),
+      (25.595, 565), (25.583, 645), (25.575, 688), (25.553, 789)]
+INDEX = (150, 741, 962, 85)  # the index box, over the thinly built south
+
+
+def interp(v, pairs):
+    pairs = sorted(pairs)
+    i = next((k for k in range(1, len(pairs)) if v <= pairs[k][0]), len(pairs) - 1)
+    (a, b), (c, d) = pairs[i - 1], pairs[i]
+    return b + (v - a) * (d - b) / (c - a)
 
 
 class View:
-    def __init__(self, x, y, w, lng0, lng1, lat0, lat1):
-        self.x, self.y, self.w = x, y, w
-        self.lng0, self.lat1 = lng0, lat1
-        self.s = w / ((lng1 - lng0) * KX)
-        self.h = (lat1 - lat0) * self.s
+    def __init__(self, x, y, w, h):
+        self.x, self.y, self.w, self.h = x, y, w, h
 
     def xy(self, lat, lng):
-        return (self.x + (lng - self.lng0) * KX * self.s, self.y + (self.lat1 - lat) * self.s)
+        return (self.x + interp(lng, XS), self.y + interp(lat, YS))
 
     def inside(self, p, m=0):
         return self.x + m <= p[0] <= self.x + self.w - m and self.y + m <= p[1] <= self.y + self.h - m
 
 
-main = View(MAP[0], MAP[1], MAP[2], LNG0, LNG1, LAT0, LAT1)
-BOTTOM = main.y + main.h + 6
-IN = (85.108, 85.172, 25.594, 25.628)
-inset = View(12, BOTTOM + 9, 360, *IN)
+main = View(*MAP)
 
 FONTS = {}
 
@@ -200,7 +206,7 @@ class Board:
         return all(b[2] <= o[0] or b[0] >= o[2] or b[3] <= o[1] or b[1] >= o[3] for o in self.boxes)
 
 
-def road_labels(board, size):
+def road_labels(board, full):
     out = []
     for i, (label, _, _, colour) in enumerate(KEY_ROADS):
         segs = []
@@ -212,41 +218,44 @@ def road_labels(board, size):
             print("road not found:", label)
             continue
         t = "?" * 8 if BLANK else label
-        tw = width(t, size, True)
-        cand = []
-        for a, b in segs:
-            m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-            near = [p for s in segs for p in s if math.dist(p, m) <= tw / 2]
-            if len(near) < 2 or not board.view.inside(m):
-                continue
-            mx = sum(p[0] for p in near) / len(near)
-            my = sum(p[1] for p in near) / len(near)
-            sxx = sum((p[0] - mx) ** 2 for p in near)
-            syy = sum((p[1] - my) ** 2 for p in near)
-            sxy = sum((p[0] - mx) * (p[1] - my) for p in near)
-            ang = 0.5 * math.atan2(2 * sxy, sxx - syy)
-            span = max(math.dist(p, m) for p in near)
-            off = sum(abs((p[0] - m[0]) * math.sin(ang) - (p[1] - m[1]) * math.cos(ang)) for p in near) / len(near)
-            cand.append((off - span * 0.15, m, ang))
         placed = []
-        for _, m, ang in sorted(cand, key=lambda c: c[0]):
-            nx, ny = math.sin(ang), -math.cos(ang)
-            if ny > 0:
-                nx, ny = -nx, -ny
-            c = (m[0] + nx * size * 0.75, m[1] + ny * size * 0.75)
-            n = max(1, int(tw / size))
-            boxes = []
-            for k in range(n + 1):
-                d = -tw / 2 + tw * k / n
-                px, py = c[0] + d * math.cos(ang), c[1] + d * math.sin(ang)
-                boxes.append((px - size * 0.5, py - size * 0.55, px + size * 0.5, py + size * 0.55))
-            if all(board.free(b) for b in boxes) and all(math.dist(c, p) > 260 for p in placed):
-                board.boxes += boxes
-                placed.append(c)
-                out.append(text(c[0], c[1] + size * 0.35, t, size, colour, True, "middle",
-                                extra=f'transform="rotate({math.degrees(ang):.1f} {c[0]:.1f} {c[1]:.1f})"'))
-                if len(placed) == 2 or tw > 60:
-                    break
+        for size in (full, full * 0.82, full * 0.66):
+            if placed:
+                break
+            tw = width(t, size, True)
+            cand = []
+            for a, b in segs:
+                m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                near = [p for s in segs for p in s if math.dist(p, m) <= tw / 2]
+                if len(near) < 2 or not board.view.inside(m):
+                    continue
+                mx = sum(p[0] for p in near) / len(near)
+                my = sum(p[1] for p in near) / len(near)
+                sxx = sum((p[0] - mx) ** 2 for p in near)
+                syy = sum((p[1] - my) ** 2 for p in near)
+                sxy = sum((p[0] - mx) * (p[1] - my) for p in near)
+                ang = 0.5 * math.atan2(2 * sxy, sxx - syy)
+                span = max(math.dist(p, m) for p in near)
+                off = sum(abs((p[0] - m[0]) * math.sin(ang) - (p[1] - m[1]) * math.cos(ang)) for p in near) / len(near)
+                cand.append((off - span * 0.15, m, ang))
+            for _, m, ang in sorted(cand, key=lambda c: c[0]):
+                nx, ny = math.sin(ang), -math.cos(ang)
+                if ny > 0:
+                    nx, ny = -nx, -ny
+                c = (m[0] + nx * size * 0.75, m[1] + ny * size * 0.75)
+                n = max(1, int(tw / size))
+                boxes = []
+                for k in range(n + 1):
+                    d = -tw / 2 + tw * k / n
+                    px, py = c[0] + d * math.cos(ang), c[1] + d * math.sin(ang)
+                    boxes.append((px - size * 0.5, py - size * 0.55, px + size * 0.5, py + size * 0.55))
+                if all(board.free(b) for b in boxes) and all(math.dist(c, p) > 420 for p in placed):
+                    board.boxes += boxes
+                    placed.append(c)
+                    out.append(text(c[0], c[1] + size * 0.35, t, size, colour, True, "middle",
+                                    extra=f'transform="rotate({math.degrees(ang):.1f} {c[0]:.1f} {c[1]:.1f})"'))
+                    if len(placed) == 2 or tw > 60:
+                        break
         if not placed:
             print("road not labelled:", label)
     return "".join(out)
@@ -284,9 +293,12 @@ def marker(x, y, group, r):
 
 def place_labels(view, big, small, hindi_size, items, pins_size, road_size, skip=None):
     board, marks, labels, leaders, lost, stars = Board(view), [], [], [], [], []
+    board.boxes.append((INDEX[0] - 1, INDEX[1] - 1, INDEX[0] + INDEX[2] + 1, INDEX[1] + INDEX[3] + 1))
     todo = []
     for it in items:
         p = view.xy(it["lat"], it["lng"])
+        if INDEX[0] < p[0] < INDEX[0] + INDEX[2] and INDEX[1] < p[1] < INDEX[1] + INDEX[3]:
+            print("hidden under the index:", it["name"])
         if view.inside(p, 1):
             todo.append((it, p))
     pins = [(n, h, view.xy(v["lat"], v["lng"])) for n, h, v in PINS]
@@ -332,7 +344,7 @@ def place_labels(view, big, small, hindi_size, items, pins_size, road_size, skip
     roads = road_labels(board, road_size)
     order = sorted(todo, key=lambda t: (not t[0]["star"], t[0]["group"] == "loc"))
     for it, p in order:
-        marks.append(marker(*p, it["group"], 1.7 if it["star"] else 1.25))
+        marks.append(marker(*p, it["group"], 2.4 if it["star"] else 1.8))
         size = big if it["star"] else small
         name = "........" if BLANK else it["name"]
         if it["group"] == "loc":
@@ -342,7 +354,10 @@ def place_labels(view, big, small, hindi_size, items, pins_size, road_size, skip
         lines = [(name, size)]
         if it["star"] and it["hi"] and not BLANK:
             lines.append((it["hi"], hindi_size))
-        if not place(p, lines, COLOUR[it["group"]], it["star"] or it["group"] == "loc", COLOUR[it["group"]]):
+        bold = it["star"] or it["group"] == "loc"
+        colour = COLOUR[it["group"]]
+        # try full size first, then slightly smaller where the city is crowded
+        if not any(place(p, [(a, s * k) for a, s in lines], colour, bold, colour) for k in (1, 0.85, 0.72)):
             lost.append(it["name"])
     if lost:
         print("no room for:", lost)
@@ -369,9 +384,8 @@ svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{H}mm" vi
 svg.append(text(12, 29, "PATNA  पटना", 24, "#111", True, halo=False))
 svg.append(text(180, 27, "Fill in the names from memory" if BLANK else "My map of the city: learn the coloured roads first, then the large names",
                 9, "#444", halo=False))
-svg.append(text(W - 12, 27, "© OpenStreetMap contributors  ·  approximate positions, not a survey", 5.5, "#555", anchor="end", halo=False))
-svg.append(map_panel(main, "m", 1.0, 6.6, 4.4, 4.8, 8.5, 5.6,
-                     skip=lambda i: IN[0] < i["lng"] < IN[1] and IN[2] < i["lat"] < IN[3]))
+svg.append(text(W - 12, 27, "NOT TO SCALE  ·  © OpenStreetMap contributors  ·  some positions checked on Google Maps", 5.5, "#555", anchor="end", halo=False))
+svg.append(map_panel(main, "m", 1.35, 10.2, 7.8, 7.6, 13.0, 9.2))
 
 # grid letters and numbers
 COLS, ROWS = 10, 5
@@ -386,20 +400,9 @@ for i in range(COLS):
 for i in range(ROWS):
     svg.append(text(6, main.y + main.h * (i + 0.5) / ROWS, str(i + 1), 6, "#444", True, "middle", False))
 
-# scale bar (2 km) and north arrow
-km2 = main.s * 2 / 111.32
-sx, sy = main.x + main.w - km2 - 14, main.y + main.h - 10
-svg.append(f'<path d="M{sx} {sy}h{km2}M{sx} {sy-3}v6M{sx+km2/2} {sy-2}v4M{sx+km2} {sy-3}v6" stroke="#111" stroke-width="1"/>')
-svg.append(text(sx + km2 / 2, sy - 5, "2 km", 6, "#111", True, "middle"))
+# north arrow
 nx, ny = main.x + main.w - 16, main.y + 24
 svg.append(f'<path d="M{nx} {ny-14}l6 18l-6 -5l-6 5Z" fill="#111"/>' + text(nx, ny + 13, "N", 9, "#111", True, "middle"))
-
-# box on the main map showing the enlarged area
-a, b = main.xy(IN[3], IN[0]), main.xy(IN[2], IN[1])
-svg.append(f'<rect x="{a[0]:.1f}" y="{a[1]:.1f}" width="{b[0]-a[0]:.1f}" height="{b[1]-a[1]:.1f}" fill="none" stroke="#111" stroke-width="0.7" stroke-dasharray="4 2"/>')
-
-svg.append(text(12, BOTTOM + 5, "City centre enlarged (dashed box): all names inside it are shown here", 7, "#111", True, halo=False))
-svg.append(map_panel(inset, "i", inset.s / main.s, 5.2, 3.6, 3.8, 6.5, 4.2))
 
 # index, grouped, with grid squares
 def square(it):
@@ -414,11 +417,13 @@ for key, head, colour in GROUPS:
     rows.append(("head", head, colour, ""))
     rows += [("item", it["name"], colour, square(it))
              for it in sorted((i for i in ITEMS if i["group"] == key), key=lambda i: i["name"])]
-ix, iy0, iw = 384, BOTTOM + 3, W - 12 - 384
-NCOL = 7
+bx, by, bw, bh = INDEX
+svg.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="3" fill="#fff" stroke="#111" stroke-width="0.8"/>')
+ix, iy0, iw = bx + 5, by + 1, bw - 8
+NCOL = 13
 per = math.ceil((len(rows) + 6) / NCOL)
-step = (H - 8 - iy0) / per
-size = min(4.2, step * 0.82)
+step = (by + bh - 3 - iy0) / per
+size = min(4.6, step * 0.82)
 col = n = 0
 for i, (kind, t, colour, sq) in enumerate(rows):
     if n >= per or (kind == "head" and n >= per - 2):
@@ -428,7 +433,7 @@ for i, (kind, t, colour, sq) in enumerate(rows):
         svg.append(text(x, y, t, size * 1.12, colour, True, halo=False))
     else:
         shown = "................" if BLANK else t
-        while width(shown, size) > iw / NCOL - 13:
+        while width(shown, size) > iw / NCOL - 11:
             shown = shown[:-2] + "…"
         svg.append(text(x, y, shown, size, "#222", halo=False))
         svg.append(text(x + iw / NCOL - 5, y, sq, size, "#666", anchor="end", halo=False))
@@ -437,7 +442,7 @@ if col >= NCOL:
     print("index overflowed")
 svg.append("</svg>")
 
-name = "patna-a0-blank" if BLANK else "patna-a0"
+name = "patna-a0-v2-blank" if BLANK else "patna-a0-v2"
 page = OUT / (name + ".html")
 page.write_text('<!doctype html><meta charset="utf-8"><style>@page{size:1189mm 841mm;margin:0}'
                 'body{margin:0}svg{display:block}</style>' + "".join(svg), encoding="utf-8")

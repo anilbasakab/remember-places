@@ -51,10 +51,21 @@ MAP = (12, 40, 1165, 789)  # x, y, width, height
 # (longitude, mm from left) and (latitude, mm from top) inside the map frame.
 # The map is NOT to scale: the central city is stretched, the outskirts squeezed.
 XS = [(85.018, 0), (85.040, 48), (85.075, 165), (85.095, 280), (85.110, 400), (85.125, 525),
-      (85.140, 660), (85.152, 745), (85.170, 840), (85.190, 915), (85.210, 975), (85.235, 1035), (85.276, 1095), (85.352, 1165)]
-YS = [(25.700, 0), (25.672, 48), (25.650, 105), (25.635, 170), (25.625, 250), (25.615, 345), (25.605, 462),
+      (85.140, 660), (85.152, 745), (85.170, 840), (85.190, 915), (85.210, 990), (85.235, 1060), (85.276, 1165)]
+YS = [(25.672, 0), (25.650, 62), (25.635, 140), (25.625, 232), (25.615, 345), (25.605, 462),
       (25.595, 565), (25.583, 645), (25.575, 688), (25.553, 789)]
-INDEX = (140, 741, 915, 85)  # the index box, over the thinly built south
+INDEX = (150, 741, 950, 85)
+
+# The Ganga bridges are shown as dotted arrows, not to scale: line (lat, lng) from
+# the Patna bank, and where the name box sits (lat, lng, side of that point).
+BRIDGES = [
+    ("JP SETU", "to Sonepur (Saran)", "सोनपुर",
+     [(25.6510, 85.0925), (25.6600, 85.1005), (25.6705, 85.1100)], (25.6650, 85.1060, "right")),
+    ("MG SETU (GANDHI SETU)", "to Hajipur (Vaishali)", "हाजीपुर",
+     [(25.6060, 85.2000), (25.6280, 85.2105), (25.6450, 85.2215), (25.6705, 85.2325)], (25.6520, 85.2262, "right")),
+    ("NITISH SETU", "to Bidupur (Vaishali)", "कच्ची दरगाह → बिदुपुर",
+     [(25.5610, 85.2590), (25.5800, 85.2700), (25.6050, 85.2725), (25.6300, 85.2735)], (25.6220, 85.2728, "left")),
+]  # the index box, over the thinly built south
 
 
 def interp(v, pairs):
@@ -207,8 +218,7 @@ def base_layers(view, scale):
         lines(rail, "#222", 0.9), lines(rail, "#fff", 0.45, f'stroke-dasharray="{2.4*scale} {2.4*scale}"'),
         lines(metro, "#0891b2", 1.1, f'stroke-dasharray="{3*scale} {1.2*scale}"'),
         '<g fill="none" stroke-linecap="round" stroke-linejoin="round">', "".join(keys), "</g>",
-        lines(bridges, "#111827", 3.4, 'stroke-linecap="round"'), lines(bridges, "#fbbf24", 1.4, 'stroke-linecap="round"'),
-    ])
+            ])
 
 
 # ---------- labels that do not overlap ----------
@@ -326,6 +336,29 @@ def place_labels(view, big, small, hindi_size, items, pins_size, road_size, skip
         r = pins_size * 0.8
         board.boxes.append((p[0] - r, p[1] - r, p[0] + r, p[1] + r))
 
+    for name, dest, hi, line, (blat, blng, side) in BRIDGES:
+        pts = [view.xy(*c) for c in line]
+        d = "M" + "L".join("%.1f %.1f" % p for p in pts)
+        marks.append(f'<path d="{d}" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>'
+                     f'<path d="{d}" fill="none" stroke="#111827" stroke-width="3.8" stroke-linecap="round" stroke-dasharray="0.1 7"/>')
+        (ax, ay), (bx, by) = pts[-2], pts[-1]
+        a = math.atan2(by - ay, bx - ax)
+        tip = [(bx + 4 * math.cos(a), by + 4 * math.sin(a))] + [
+            (bx + 6 * math.cos(a + s), by + 6 * math.sin(a + s)) for s in (2.5, -2.5)]
+        marks.append('<polygon points="%s" fill="#111827"/>' % " ".join("%.1f,%.1f" % p for p in tip))
+        rows = [(name, 9.6, True), ("→ " + dest, 7.8, True), (hi, 7.4, False)]
+        bw = max(width(t, s, b) for t, s, b in rows) + 6
+        bh = sum(s * 1.15 for _, s, _ in rows) + 3
+        px, py = view.xy(blat, blng)
+        x = px + 6 if side == "right" else px - 6 - bw
+        y = min(max(py - bh / 2, view.y + 3), view.y + view.h - bh - 3)
+        board.boxes.append((x, y, x + bw, y + bh))
+        stars.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="2.5" fill="#fff" stroke="#111827" stroke-width="0.9"/>')
+        ty = y + 1.5
+        for t, s, b in rows:
+            stars.append(text(x + bw / 2, ty + s * 0.92, t, s, "#111827", b, "middle", False))
+            ty += s * 1.15
+
     def place(p, lines, colour, bold, leader_colour):
         tw = max(width(t, s, bold) for t, s in lines)
         th = sum(s * 1.08 for _, s in lines)
@@ -363,6 +396,8 @@ def place_labels(view, big, small, hindi_size, items, pins_size, road_size, skip
     order = sorted(todo, key=lambda t: (not early(t[0]), not t[0]["star"], t[0]["group"] == "loc"))
     roads = None
     for it, p in order:
+        if it["name"].startswith(("MG Setu", "JP Setu", "Nitish Setu")):
+            continue  # shown by its dotted arrow and name box
         if roads is None and not early(it):
             roads = road_labels(board, road_size)
         marks.append(marker(*p, it["group"], 2.4 if it["star"] else 1.8))
@@ -464,7 +499,7 @@ if col >= NCOL:
     print("index overflowed")
 svg.append("</svg>")
 
-name = "patna-a0-v5-blank" if BLANK else "patna-a0-v5"
+name = "patna-a0-v6-blank" if BLANK else "patna-a0-v6"
 page = OUT / (name + ".html")
 page.write_text('<!doctype html><meta charset="utf-8"><style>@page{size:1189mm 841mm;margin:0}'
                 'body{margin:0}svg{display:block}</style>' + "".join(svg), encoding="utf-8")

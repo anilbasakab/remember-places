@@ -50,8 +50,8 @@ PLACES = (
         ("Sachiwalaya Halt", 0, (25.59599, 85.11746)),
         ("Patna Airport (JPNIA)", 1), ("Patliputra ISBT, Bairiya", 1),
         ("MG Setu\n(Gandhi Setu)", 1, (25.6470, 85.2255), "गांधी सेतु"),
-        ("JP Setu", 1, (25.6660, 85.1020), "जेपी सेतु"),
-        ("Nitish Setu\n(Kacchi Dargah–Bidupur)", 1, (25.6010, 85.3190), "कच्ची दरगाह–बिदुपुर पुल"),
+        ("JP Setu", 1, (25.6650, 85.1070), "जेपी सेतु"),
+        ("Nitish Setu\n(Kacchi Dargah–Bidupur)", 1, (25.6220, 85.2715), "कच्ची दरगाह–बिदुपुर पुल"),
     ]) +
     g("metro", [
         ("ISBT metro", 0, (25.57632, 85.18975)), ("Zero Mile metro", 0, (25.58567, 85.18675)),
@@ -106,9 +106,6 @@ PLACES = (
         ("Khagaul", 0), ("Kurji", 0), ("Rukanpura", 0), ("Shastri Nagar", 0),
         ("Rajbanshi Nagar", 0), ("Sachivalaya area", 0), ("Kadamkuan", 0), ("Lohanipur", 0),
         ("Bahadurpur", 0), ("Shivpuri", 0), ("Gulzarbagh", 0), ("Didarganj", 0),
-        ("Sonepur", 1, (25.6945, 85.1760), "सोनपुर (सारण)"),
-        ("Hajipur", 1, (25.6920, 85.2150), "हाजीपुर (वैशाली)"),
-        ("To Bidupur", 1, (25.6260, 85.3440), "बिदुपुर (वैशाली)"),
         ("Kacchi Dargah", 0, (25.5640, 85.2620)),
         ("Anisabad", 0, (25.5815, 85.1005), "अनीसाबाद"),
     ])

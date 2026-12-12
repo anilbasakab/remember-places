@@ -16,7 +16,7 @@ BLANK = "--blank" in sys.argv
 OUT = HERE / "out"
 OUT.mkdir(exist_ok=True)
 CACHE = ROOT / "tools" / "osm_cache" / "poster_base.json"
-BB = "25.52,84.98,25.70,85.32"
+BB = "25.52,84.98,25.71,85.37"
 
 
 def fetch():
@@ -51,10 +51,10 @@ MAP = (12, 40, 1165, 789)  # x, y, width, height
 # (longitude, mm from left) and (latitude, mm from top) inside the map frame.
 # The map is NOT to scale: the central city is stretched, the outskirts squeezed.
 XS = [(85.018, 0), (85.040, 48), (85.075, 165), (85.095, 280), (85.110, 400), (85.125, 525),
-      (85.140, 660), (85.152, 745), (85.170, 840), (85.190, 915), (85.210, 990), (85.235, 1060), (85.276, 1165)]
-YS = [(25.672, 0), (25.650, 62), (25.635, 140), (25.625, 232), (25.615, 345), (25.605, 462),
+      (85.140, 660), (85.152, 745), (85.170, 840), (85.190, 915), (85.210, 975), (85.235, 1035), (85.276, 1095), (85.352, 1165)]
+YS = [(25.700, 0), (25.672, 48), (25.650, 105), (25.635, 170), (25.625, 250), (25.615, 345), (25.605, 462),
       (25.595, 565), (25.583, 645), (25.575, 688), (25.553, 789)]
-INDEX = (150, 741, 962, 85)  # the index box, over the thinly built south
+INDEX = (140, 741, 915, 85)  # the index box, over the thinly built south
 
 
 def interp(v, pairs):
@@ -142,8 +142,21 @@ def key_index(tags, geom):
     return None
 
 
+def is_ganga_bridge(tags, geom):
+    """The road ways of the three bridges across the Ganga."""
+    if tags.get("name", "").startswith("Kacchi Dargah"):
+        return True
+    lat = sum(p["lat"] for p in geom) / len(geom)
+    lng = sum(p["lon"] for p in geom) / len(geom)
+    if "NH22" in tags.get("ref", "") and "NH31" in tags.get("ref", ""):  # MG Setu
+        return 25.606 < lat < 25.69 and 85.195 < lng < 85.237
+    return (bool(tags.get("bridge")) and tags.get("highway") == "primary"  # JP Setu
+            and 25.648 < lat < 25.695 and 85.085 < lng < 85.125)
+
+
 def base_layers(view, scale):
     water, green, minor, mid, big, rail, metro, keys = [], [], [], [], [], [], [], []
+    bridges = []
     for e in ELEMENTS:
         t = e.get("tags", {})
         if e["type"] == "relation":
@@ -173,7 +186,9 @@ def base_layers(view, scale):
         elif "highway" in t:
             h = t["highway"]
             k = key_index(t, g)
-            if k is not None:
+            if is_ganga_bridge(t, g):
+                bridges.append(d)
+            elif k is not None:
                 keys.append(f'<path d="{d}" stroke="{KEY_ROADS[k][3]}" stroke-width="{1.9*scale}"/>')
             elif h in ("residential", "unclassified"):
                 minor.append(d)
@@ -192,6 +207,7 @@ def base_layers(view, scale):
         lines(rail, "#222", 0.9), lines(rail, "#fff", 0.45, f'stroke-dasharray="{2.4*scale} {2.4*scale}"'),
         lines(metro, "#0891b2", 1.1, f'stroke-dasharray="{3*scale} {1.2*scale}"'),
         '<g fill="none" stroke-linecap="round" stroke-linejoin="round">', "".join(keys), "</g>",
+        lines(bridges, "#111827", 3.4, 'stroke-linecap="round"'), lines(bridges, "#fbbf24", 1.4, 'stroke-linecap="round"'),
     ])
 
 
@@ -448,7 +464,7 @@ if col >= NCOL:
     print("index overflowed")
 svg.append("</svg>")
 
-name = "patna-a0-v4-blank" if BLANK else "patna-a0-v4"
+name = "patna-a0-v5-blank" if BLANK else "patna-a0-v5"
 page = OUT / (name + ".html")
 page.write_text('<!doctype html><meta charset="utf-8"><style>@page{size:1189mm 841mm;margin:0}'
                 'body{margin:0}svg{display:block}</style>' + "".join(svg), encoding="utf-8")

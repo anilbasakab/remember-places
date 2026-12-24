@@ -55,6 +55,12 @@ to local paths before re-running.
    - Tested: Patna→Gaya 98 km NH-22; Patna→Madhepura 208 km via Hajipur/NH-322/Dalsinghsarai/NH-231/Saharsa; Madhepura→Kishanganj 149 km via Purnia/NH-27; Buxar→Bhagalpur 345 km.
    Original request (for reference): a **Bihar overview map** with a "Patna | Bihar" switch in the same portal: state and district boundaries, 38 district HQs, all NHs, SHs between districts, main railway lines and junctions, major rivers, and hill shading (Esri World Hillshade). Data from OpenStreetMap. He may supply RCD's official State Highway list (numbers, from-to, lengths) to correct SH labels. His own pins: Madhepura (posting) and Kishanganj (hometown).
 
+4. **Street View drive (trial, Home → Office): built 24 Dec 2026** in `index.html` ("Street View drive" section, all names start `dv`).
+   - "▶ Drive it in Street View" plays Google's live street photos along Google's route (our own route if Routes fails), pauses 25 m before each junction and lists where each road leads; "Test me" asks the way first. Needs the saved Google key.
+   - It covers the whole page and its small map is Google's, because Google's terms forbid Street View on the same screen as a non-Google map. Never record or save the photos. The older Street View box in the side panel sits beside our own map, so it has this problem.
+   - Cost: Google bills each new panorama object (free allowance 5,000 a month, 35,000 on India billing), so one panorama and one map are reused.
+   - Junction road names: `roadnames.json`, one name index per edge of `roadnet.json`. Run `py tools/build_roadnames.py` after every `build_roadnet.py`.
+
 ## Working rules
 - Deploy by committing to branch `claude/remember-places-zyzwu9`; GitHub Pages serves that branch.
 - Keep the attribution on screen: "© OpenStreetMap contributors"; with satellite, "Imagery © Esri, Maxar, Earthstar Geographics".

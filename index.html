@@ -1010,6 +1010,30 @@ body.fullmap #map { height: 100%; }
   .brand .since { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .leaflet-fade-anim .leaflet-tile, .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !important; } }
+/* Street View drive */
+#drive[hidden] { display: none; }
+body.driving > main, body.driving > header { visibility: hidden; }
+.drive { position: fixed; inset: 0; z-index: 2100; background: var(--paper); color: var(--ink); display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 340px; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.dv-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: var(--sheet); border-bottom: 1px solid var(--rule); }
+.dv-top strong { white-space: nowrap; } .dv-top #dv-where { flex: 1; min-width: 0; }
+.dv-pano { background: #1b1b1b; min-height: 0; }
+.dv-side { display: grid; grid-template-rows: 240px minmax(0, 1fr); min-height: 0; border-left: 1px solid var(--rule); background: var(--sheet); }
+.dv-card { overflow-y: auto; padding: 14px; } .dv-card h2 { margin: 2px 0 8px; } .dv-card p { margin: 0 0 8px; }
+.dv-arms { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.dv-arms button { width: 100%; display: flex; gap: 10px; align-items: flex-start; text-align: left; font: inherit; color: inherit; background: none; border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.dv-arms button:hover { border-color: var(--ganga); } .dv-arms .mine button { background: var(--ganga-soft); border-color: var(--ganga); } .dv-arms .back { opacity: .7; }
+.dv-arms b, .dv-arms i, .dv-arms .sub { display: block; } .dv-arms i { font-style: normal; font-size: 12px; font-weight: 600; } .dv-arms .sub { font-size: 13px; color: var(--muted); }
+.dv-arrow { display: inline-block; font-weight: 700; font-size: 18px; line-height: 1.2; flex: none; }
+.dv-opts { display: flex; flex-wrap: wrap; gap: 8px; } .dv-opts .btn { min-height: 44px; }
+.dv-verdict { font-weight: 700; } .dv-verdict.ok { color: var(--ganga); } .dv-verdict.no { color: var(--danger); }
+.dv-ctl { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 14px; background: var(--sheet); border-top: 1px solid var(--rule); }
+.dv-ctl .btn { min-height: 40px; } .dv-ctl #dv-play { min-width: 96px; } .dv-ctl input { flex: 1 1 160px; min-width: 0; accent-color: var(--ganga); }
+@media (max-width: 760px) {
+  .drive { grid-template: auto minmax(0, 46fr) minmax(0, 54fr) auto / minmax(0, 1fr); }
+  .dv-top { flex-wrap: wrap; gap: 2px 10px; padding: 6px 12px; } .dv-top #dv-where { order: 3; flex-basis: 100%; } .dv-top strong { flex: 1; }
+  .dv-side { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 128px; border-left: 0; } .dv-map { order: 2; } .dv-card { padding: 10px 12px; } .dv-card h2 { font-size: 17px; }
+  .dv-ctl { padding: 6px 10px; gap: 6px; } .dv-ctl input { order: -1; flex-basis: 100%; } .dv-ctl .btn { padding: 6px 9px; }
+}
 </style>
 
 <header class="bar">
@@ -1042,6 +1066,14 @@ body.fullmap #map { height: 100%; }
   <div class="sk-bar"><strong>Sketch map</strong><span class="sub-note" id="sk-note">Not to scale</span><span class="sk-sp"></span><button class="btn" id="sk-restore" type="button" hidden>Bring back removed points</button><button class="btn" id="sk-saveroute" type="button" hidden>★ Save route</button>
     <button class="btn primary" id="sk-save" type="button">Save image</button><button class="btn" id="sk-redraw" type="button">Redraw</button><button class="btn" id="sk-close" type="button">Close</button></div>
   <div class="sk-stage"><canvas id="sketch-canvas" aria-label="Hand-drawn style sketch of the chosen places and roads"></canvas></div>
+</div>
+
+<div id="drive" class="drive" hidden role="dialog" aria-label="Street View drive">
+  <div class="dv-top"><strong id="dv-title"></strong><span class="sub-note" id="dv-where"></span><button class="btn" type="button" data-dv="close">Close</button></div>
+  <div class="dv-pano" id="dv-pano"></div>
+  <div class="dv-side"><div class="dv-map" id="dv-map"></div><div class="dv-card" id="dv-card" aria-live="polite"></div></div>
+  <div class="dv-ctl"><input type="range" id="dv-seek" min="0" max="100" value="0" aria-label="Position on the route"><button class="btn" type="button" data-dv="prev" aria-label="Previous junction">⏮</button><button class="btn primary" type="button" id="dv-play" data-dv="toggle">▶ Play</button><button class="btn" type="button" data-dv="next" aria-label="Next junction">⏭</button>
+    <button class="btn" type="button" data-dvspeed="slow">Slow</button><button class="btn" type="button" data-dvspeed="normal">Normal</button><button class="btn" type="button" data-dvspeed="fast">Fast</button><button class="btn" type="button" id="dv-quiz" data-dv="quiz">Test me</button><span class="sub-note">Road names © OpenStreetMap contributors</span></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -1649,7 +1681,7 @@ function listView() {
   if (dbState === "error") return `<p class="eyebrow">Your places</p><p class="notice">The places could not be loaded. Reload the page to try again.</p>`;
   if (!places.length) return `<p class="eyebrow">Your places</p><h2>No places yet</h2><p class="notice">Tap <strong>+ Add place</strong>, then tap the map where it is. Start with home and office.</p>`;
   const h = anchor("home"), o = anchor("office");
-  const between = h && o ? `<p class="notice">Home to office: <strong>${distText(h, o)}</strong>.</p>` : "";
+  const between = h && o ? `<p class="notice">Home to office: <strong>${distText(h, o)}</strong>.</p><div class="row"><button class="btn primary" type="button" id="btn-drive" data-act="drive">▶ Drive it in Street View</button></div>` : "";
   const items = places.map((p) => {
     const ref = p.category === "home" ? o : h;
     const d = ref && ref.id !== p.id ? `${fmtKm(roadKm(ref, p))} from ${ref.category === "home" ? "home" : "office"}` : "";
@@ -2931,6 +2963,7 @@ function bind(panel) {
     else if (a === "rs-draw") openRouteSketch();
     else if (a === "rs-saved-toggle") go({ ...view, rsShowSaved: view.rsShowSaved === false });
     else if (a === "rs-delno") go({ ...view, rsDel: null });
+    else if (a === "drive") dvOpen(anchor("home"), anchor("office"));
     else if (a === "offline") saveOffline(b);
     else if (a === "rs-restore") { rs.hidden.clear(); rsApplyHidden(); render(); }
     else if (a === "bp-route-from" || a === "bp-route-to") {
@@ -3004,7 +3037,7 @@ function bind(panel) {
 
 // ---------- keep every data file in the service worker's cache for offline use ----------
 async function saveOffline(btn) {
-  const files = ["index.html", "seed.json", "roads.json", "roadnet.json", "tiles.json", "satellite.json", "bihar/layers.json", "bihar/places.json", "bihar/net.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon.svg"];
+  const files = ["index.html", "seed.json", "roads.json", "roadnet.json", "roadnames.json", "tiles.json", "satellite.json", "bihar/layers.json", "bihar/places.json", "bihar/net.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon.svg"];
   if (!navigator.serviceWorker?.controller) { flash("Reload the page once, then try again (the offline helper starts on the second visit)."); return; }
   let done = 0; btn.disabled = true;
   for (const f of files) {
@@ -3015,6 +3048,267 @@ async function saveOffline(btn) {
   btn.disabled = false; btn.textContent = "⬇ Download map data";
   flash(done === files.length ? "All map data is on this device now. The app works without internet (except web backgrounds and Google)." : `Downloaded ${done} of ${files.length} files. Check your connection and try again.`);
 }
+
+// ---------- Street View drive: play a route through Google's street photos, stopping at each junction ----------
+// Google's terms: Street View may not share a screen with a non-Google map, so this covers the whole page and
+// its small map is Google's. Photos are streamed live; nothing from Google is saved.
+const DV_SPEEDS = { slow: [12, 1700], normal: [20, 1400], fast: [40, 1200] }; // metres per step, ms per step
+const dv = { open: false, pano: null, map: null, svc: null, playing: false, speed: "normal", quiz: false, looks: new Map(), tok: 0 };
+let NAMES = null, namesP = null;
+function dvNames() {
+  return namesP = namesP || fetch("roadnames.json").then((r) => r.json()).then((j) => { if (NET && j.edges === NET.m) NAMES = j; }).catch(() => { namesP = null; });
+}
+const dvName = (e) => (NAMES ? NAMES.names[NAMES.e[e]] : "");
+const dvM = (a, b) => km({ lat: a[0], lng: a[1] }, { lat: b[0], lng: b[1] }) * 1000;
+const dvBrg = (a, b) => (Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI + 360) % 360;
+const dvTurn = (from, to) => ((to - from + 540) % 360) - 180; // -180..180, right is positive
+function dvAt(s) {
+  const { path, cum } = dv; s = Math.max(0, Math.min(dv.total, s));
+  let i = 0, j = cum.length - 1; while (j - i > 1) { const m = (i + j) >> 1; if (cum[m] <= s) i = m; else j = m; }
+  const L = cum[j] - cum[i], t = L ? (s - cum[i]) / L : 0;
+  return [path[i][0] + t * (path[j][0] - path[i][0]), path[i][1] + t * (path[j][1] - path[i][1])];
+}
+const dvHead = (s) => (s > dv.total - 12 ? dvBrg(dvAt(dv.total - 25), dvAt(dv.total)) : dvBrg(dvAt(s), dvAt(s + 25)));
+function dvSetPath(path) {
+  dv.path = path.filter((p, i) => !i || dvM(p, path[i - 1]) > 0.3); dv.cum = [0];
+  for (let i = 1; i < dv.path.length; i++) dv.cum.push(dv.cum[i - 1] + dvM(dv.path[i - 1], dv.path[i]));
+  dv.total = dv.cum[dv.cum.length - 1];
+}
+// every road at a node, whichever way traffic runs
+let dvAdj = null;
+function dvAdjacency() {
+  if (dvAdj && dvAdj.N === NET) return dvAdj;
+  const N = NET, st = new Int32Array(N.n + 1);
+  for (let i = 0; i < N.m; i++) { st[N.ea[i] + 1]++; st[N.eb[i] + 1]++; }
+  for (let i = 0; i < N.n; i++) st[i + 1] += st[i];
+  const list = new Int32Array(st[N.n]), f = st.slice(0, N.n);
+  for (let i = 0; i < N.m; i++) { list[f[N.ea[i]]++] = i; list[f[N.eb[i]]++] = i; }
+  return (dvAdj = { N, st, list });
+}
+const dvMain = (e) => NET.eh[e] <= 4 || (NET.eh[e] <= 6 && !!dvName(e));
+// the roads leaving a junction, and which known places each one leads to
+function dvArms(c, R) {
+  const N = NET, { st, list } = dvAdjacency(), P = (v) => [N.lat[v], N.lng[v]];
+  const near = []; let best = [Infinity, -1];
+  for (let v = 0; v < N.n; v++) {
+    if (Math.abs(N.lat[v] - c[0]) > 0.001 || Math.abs(N.lng[v] - c[1]) > 0.001) continue;
+    const d = dvM(c, P(v)); if (d < R) near.push([d, v]); if (d < best[0]) best = [d, v];
+  }
+  if (best[1] < 0) return [];
+  const inside = new Set(near.filter(([d]) => d <= Math.max(30, best[0] + 5)).map((x) => x[1])), stack = [...inside], exits = [];
+  while (stack.length) {
+    const u = stack.pop();
+    for (let k = st[u]; k < st[u + 1]; k++) {
+      const e = list[k], v = N.ea[e] === u ? N.eb[e] : N.ea[e];
+      if (inside.has(v)) continue;
+      if (dvM(c, P(v)) < R) { inside.add(v); stack.push(v); continue; }
+      if (!dvMain(e)) continue;
+      const g = N.geom(e, N.ea[e] === u), out = g.find((p) => dvM(c, p) >= R) || g[g.length - 1], prev = g[Math.max(0, g.indexOf(out) - 1)];
+      const da = dvM(c, prev), db = dvM(c, out), t = db > da ? Math.min(1, (R - da) / (db - da)) : 1;
+      exits.push({ b: dvBrg(c, [prev[0] + t * (out[0] - prev[0]), prev[1] + t * (out[1] - prev[1])]), e, v, cls: N.eh[e], name: dvName(e), up: N.ez[e] });
+    }
+  }
+  const arms = [];
+  for (const x of exits.sort((a, b) => a.cls - b.cls)) {
+    const a = arms.find((y) => { const d = Math.abs(dvTurn(y.b, x.b)); return d < 30 || (d < 55 && x.name && x.name === y.name); });
+    if (!a) { arms.push({ b: x.b, n: 1, cls: x.cls, name: x.name, outs: [x], leads: [] }); continue; }
+    a.b = (a.b + dvTurn(a.b, x.b) / ++a.n + 360) % 360; a.outs.push(x);
+    if (x.name && (!a.name || (/^(NH|SH|MDR)/.test(a.name) && !/^(NH|SH|MDR)/.test(x.name)))) a.name = x.name;
+  }
+  // spread out along all arms at once: each place belongs to the arm that reaches it first
+  const W = [0.6, 0.6, 0.7, 0.8, 0.9, 1.3, 1.6, 2, 2.5], cost = new Map(), who = new Map(), h = [];
+  arms.forEach((a, i) => a.outs.forEach((x) => { const d = dvM(c, P(x.v)) * W[x.cls]; if (!(cost.get(x.v) <= d)) { cost.set(x.v, d); who.set(x.v, i); heapPush(h, d, x.v); } }));
+  while (h.length) {
+    const [d, u] = heapPop(h); if (d > cost.get(u)) continue; if (d > 4500) break;
+    for (let k = st[u]; k < st[u + 1]; k++) {
+      const e = list[k], v = N.ea[e] === u ? N.eb[e] : N.ea[e]; if (inside.has(v)) continue;
+      const nd = d + N.el[e] * W[N.eh[e]]; if (!(cost.get(v) <= nd)) { cost.set(v, nd); who.set(v, who.get(u)); heapPush(h, nd, v); }
+    }
+  }
+  for (const t of dvTargets()) if (who.has(t.v) && dvM(c, [t.lat, t.lng]) > 150) arms[who.get(t.v)].leads.push([cost.get(t.v), t.name]);
+  for (const a of arms) a.leads = [...new Set(a.leads.sort((x, y) => x[0] - y[0]).map((x) => x[1]))].slice(0, 3);
+  return arms;
+}
+// landmarks and saved places, each tied to its nearest road node
+function dvTargets() {
+  if (dv.targets) return dv.targets;
+  const N = NET, all = [...places.filter((p) => ["home", "office", "family"].includes(p.category)).map((p) => ({ name: { home: "Home", office: "Office", family: "In-laws' house" }[p.category], lat: +p.lat, lng: +p.lng })), ...LANDMARKS.map((l) => ({ name: l.name, lat: l.lat, lng: l.lng }))];
+  for (const t of all) {
+    let b = Infinity; t.v = -1;
+    for (let v = 0; v < N.n; v++) { if (Math.abs(N.lat[v] - t.lat) > 0.004 || Math.abs(N.lng[v] - t.lng) > 0.004) continue; const d = dvM([t.lat, t.lng], [N.lat[v], N.lng[v]]); if (d < b) { b = d; t.v = v; } }
+  }
+  return (dv.targets = all.filter((t) => t.v >= 0));
+}
+function dvNearestS(p, step = 10) { let b = [Infinity, 0]; for (let s = 0; s <= dv.total; s += step) { const d = dvM(p, dvAt(s)); if (d < b[0]) b = [d, s]; } return b; }
+function dvJunctions() {
+  const N = NET, { st, list } = dvAdjacency(), c = [];
+  const las = dv.path.map((p) => p[0]), los = dv.path.map((p) => p[1]), pad = 0.001;
+  const box = [Math.min(...las) - pad, Math.max(...las) + pad, Math.min(...los) - pad, Math.max(...los) + pad];
+  for (let v = 0; v < N.n; v++) {
+    if (N.lat[v] < box[0] || N.lat[v] > box[1] || N.lng[v] < box[2] || N.lng[v] > box[3]) continue;
+    let deg = 0; for (let k = st[v]; k < st[v + 1]; k++) if (dvMain(list[k])) deg++;
+    if (deg < 3) continue;
+    const p = [N.lat[v], N.lng[v]], [d, s] = dvNearestS(p); if (d < 30) c.push({ s, p });
+  }
+  const J = LANDMARKS.filter((l) => l.kind === "chowk").map((l) => { const p = [l.lat, l.lng], [d, s] = dvNearestS(p); return { s, p, d, name: l.name, hi: l.hi, R: 75 }; }).filter((j) => j.d < 90);
+  for (const x of c.sort((a, b) => a.s - b.s)) {
+    const j = J.find((y) => (y.name && Math.abs(y.s - x.s) < 130) || (!y.name && x.s - y.s1 < 90 && x.s - y.s < 150));
+    if (!j) J.push({ s: x.s, s1: x.s, p: x.p, all: [x.p], R: 55 });
+    else if (!j.name) { j.all.push(x.p); j.s1 = x.s; j.s = (j.s * (j.all.length - 1) + x.s) / j.all.length; j.p = [0, 1].map((k) => j.all.reduce((t, q) => t + q[k], 0) / j.all.length); }
+  }
+  const out = [];
+  for (const j of J.sort((a, b) => a.s - b.s)) {
+    if (j.s < 40 || j.s > dv.total - 40) continue;
+    const inn = dvBrg(dvAt(j.s - j.R - 10), j.p), on = dvBrg(j.p, dvAt(j.s + j.R + 10)), arms = dvArms(j.p, j.R);
+    if (arms.length < 3) continue;
+    for (const a of arms) a.turn = dvTurn(inn, a.b);
+    const came = [...arms].sort((a, b) => Math.abs(b.turn) - Math.abs(a.turn))[0];
+    for (const a of arms) a.back = Math.abs(a.turn) > 155 || (a === came && Math.abs(a.turn) > 125);
+    const fwd = arms.filter((a) => !a.back); if (fwd.length < 2) continue;
+    fwd.sort((a, b) => Math.abs(dvTurn(on, a.b)) - Math.abs(dvTurn(on, b.b)))[0].mine = true;
+    arms.sort((a, b) => a.back - b.back || a.turn - b.turn);
+    const here = arms.find((a) => a.back)?.name || "", other = arms.filter((a) => !a.back && a.name && a.name !== here).sort((a, b) => a.cls - b.cls)[0];
+    if (!j.name) j.name = [dvRoad(j.s), dvRoad(j.s - 25)].find((n) => /gol[ua]m|chowk|more?$/i.test(n)); // a circle that OpenStreetMap names
+    if (!j.name) { if (!other && arms.every((a) => !a.leads.length)) continue; const side = fwd.find((a) => !a.mine && a.leads.length); j.name = other ? `${other.name} junction` : side ? `Turning for ${side.leads[0]}` : "Junction"; }
+    out.push({ s: j.s, stop: Math.max(0, j.s - 25), p: j.p, name: j.name, hi: j.hi || "", inn, arms });
+  }
+  return out;
+}
+const dvWord = (t, back) => back ? "Behind you" : dvSide(t);
+const dvSide = (t) => { const a = Math.abs(t), d = t < 0 ? "left" : "right"; return a <= 25 ? "Straight on" : a <= 55 ? `Slight ${d}` : a <= 125 ? `${d[0].toUpperCase()}${d.slice(1)}` : a <= 155 ? `Sharp ${d}` : "Behind you"; };
+const dvArrow = (t) => `<span class="dv-arrow" style="transform:rotate(${Math.round(t)}deg)" aria-hidden="true">↑</span>`;
+const dvMetres = (m) => (m >= 950 ? fmtKm(m / 1000) : `${Math.max(10, Math.round(m / 10) * 10)} m`);
+
+async function dvOpen(from, to) {
+  if (!gOn()) { go({ mode: "gsettings" }); flash("The street drive needs your Google key on this device. Save it here once."); return; }
+  if (!from || !to || !NET) { flash("The road network is still loading. Try again in a moment."); return; }
+  const el = $("#drive"), tok = ++dv.tok;
+  dvPause(); dv.from = from; dv.to = to; dv.open = true; dv.ready = false; dv.pos = 0; dv.cur = null; dv.score = [0, 0]; dv.answered = new Set(); dv.targets = null; dv.looks.clear(); dv.J = []; dv.note = ""; dv.date = "";
+  el.hidden = false; document.body.classList.add("driving");
+  $("#dv-title").textContent = `${dvShort(from)} → ${dvShort(to)}`; dvCard("Getting the route…");
+  if (!(await gReady())) { if (tok === dv.tok) { dvClose(); flash(G.err || "Google Maps is not available right now."); } return; }
+  await dvNames();
+  const rec = gRoute(from, to);
+  for (let i = 0; i < 100 && rec.state === "loading"; i++) await new Promise((r) => setTimeout(r, 100));
+  if (tok !== dv.tok) return;
+  const path = rec.path?.length > 1 ? rec.path : roadRoute(from, to)?.path;
+  if (!path) { dvCard("No driving route was found between these two places."); return; }
+  dvSetPath(path); dv.J = dvJunctions();
+  try {
+    const { StreetViewPanorama, StreetViewService } = await google.maps.importLibrary("streetView");
+    const { Map: GMap, Polyline } = await google.maps.importLibrary("maps"), { Marker } = await google.maps.importLibrary("marker");
+    if (tok !== dv.tok) return;
+    dv.svc = dv.svc || new StreetViewService();
+    // Google counts one "load" for each new panorama and map, so both are kept and reused
+    if (!dv.pano) dv.pano = new StreetViewPanorama($("#dv-pano"), { addressControl: false, motionTracking: false, motionTrackingControl: false, fullscreenControl: false, zoomControl: false, panControl: false, enableCloseButton: false, visible: true });
+    if (!dv.map) {
+      dv.map = new GMap($("#dv-map"), { disableDefaultUI: true, gestureHandling: "greedy", clickableIcons: false, zoom: 15, center: { lat: +from.lat, lng: +from.lng } });
+      dv.line = new Polyline({ map: dv.map, strokeColor: "#1a73e8", strokeWeight: 5, strokeOpacity: 0.85 });
+      dv.me = new Marker({ map: dv.map, zIndex: 9 });
+    }
+    dv.line.setPath(dv.path.map((p) => ({ lat: p[0], lng: p[1] })));
+    (dv.dots || []).forEach((m) => m.setMap(null));
+    dv.dots = dv.J.map((j) => { const m = new Marker({ map: dv.map, position: { lat: j.p[0], lng: j.p[1] }, title: j.name, icon: { path: google.maps.SymbolPath.CIRCLE, scale: 5, fillColor: "#fff", fillOpacity: 1, strokeColor: "#b35a00", strokeWeight: 3 } }); m.addListener("click", () => dvJump(j.stop)); return m; });
+  } catch { if (tok === dv.tok) dvCard("Street View could not start. Close this and try again."); return; }
+  const r = $("#dv-seek"); r.max = Math.round(dv.total); r.value = 0;
+  dv.ready = true; await dvShow(0, 1); if (tok === dv.tok) dvSync();
+}
+const dvShort = (p) => ({ home: "Home", office: "Office", family: "In-laws" }[p.category] || p.name);
+function dvClose() { dv.tok++; dvPause(); dv.open = false; dv.looks.clear(); $("#drive").hidden = true; document.body.classList.remove("driving"); $("#btn-drive")?.focus(); }
+// Google's nearest street photo to a point on the route (looked up a few steps ahead, forgotten on close)
+function dvLook(s) {
+  s = Math.round(s); if (dv.looks.has(s)) return dv.looks.get(s);
+  const [lat, lng] = dvAt(s), SRC = google.maps.StreetViewSource;
+  const p = dv.svc.getPanorama({ location: { lat, lng }, radius: 25, preference: "nearest", sources: [SRC?.GOOGLE || "outdoor"] })
+    .then(({ data }) => ({ pano: data.location.pano, date: data.imageDate || "" }))
+    .catch((e) => { if ((e?.code || "") !== "ZERO_RESULTS") { dv.looks.delete(s); return { err: true }; } return null; });
+  dv.looks.set(s, p); return p;
+}
+// show the photo at s; where there is none, move on (dir 1) until there is one
+async function dvShow(s, dir) {
+  const tok = dv.tok, seq = (dv.seq = (dv.seq || 0) + 1), s0 = s; let hit = null;
+  for (let i = 0; i < 60; i++) {
+    hit = await dvLook(s); if (tok !== dv.tok || seq !== dv.seq) return false;
+    if (hit) break; if (s >= dv.total) break; s = Math.min(dv.total, s + 20);
+  }
+  if (!hit || hit.err) { dv.note = hit?.err ? "Google did not answer. Check the internet connection, then press Play." : "Google has no more photos ahead on this route."; dvPause(); if (!hit) dv.pos = dv.total; dvSync(); return false; }
+  dv.note = s - s0 >= 40 ? `No street photos for ${dvMetres(s - s0)} here, so that part was skipped.` : "";
+  dv.pos = s; dv.date = hit.date;
+  if (hit.pano !== dv.cur) { dv.pano.setPano(hit.pano); dv.cur = hit.pano; }
+  dv.pano.setPov({ heading: dvHead(s), pitch: 0 }); dv.pano.setZoom(0.6);
+  dvSync(); return true;
+}
+const dvNext = (s = dv.pos) => dv.J.find((j) => j.stop > s + 0.5);
+const dvHere = () => dv.J.find((j) => Math.abs(j.stop - dv.pos) < 1 || (dv.pos >= j.stop && dv.pos <= j.s + 5));
+async function dvTick() {
+  const tok = dv.tok, run = dv.run, [step, wait] = DV_SPEEDS[dv.speed], t0 = Date.now();
+  const nx = dvNext(), stop = nx && nx.stop <= dv.pos + step * 1.4, to = stop ? nx.stop : Math.min(dv.total, dv.pos + step);
+  const before = dv.pos, ok = await dvShow(to, 1);
+  if (tok !== dv.tok || run !== dv.run || !ok) return;
+  for (let i = 1; i <= 3; i++) if (dv.pos + i * step < dv.total) dvLook(dv.pos + i * step);
+  // stop here, or at a junction that a gap in the photos would have jumped over
+  if (stop || dv.J.some((j) => j.stop > before + 0.5 && j.stop <= dv.pos)) { dvPause(); dvSync(); return; }
+  if (dv.pos >= dv.total - 1) { dvPause(); dvSync(); return; }
+  dv.timer = setTimeout(dvTick, Math.max(250, wait - (Date.now() - t0)));
+}
+function dvPlay() {
+  if (!dv.ready || dv.playing) return; if (dv.pos >= dv.total - 1) dv.pos = 0;
+  dv.playing = true; dv.run = (dv.run || 0) + 1; dvSync(); dvTick();
+}
+function dvPause() { dv.playing = false; dv.run = (dv.run || 0) + 1; clearTimeout(dv.timer); }
+async function dvJump(s) { if (!dv.ready) return; dvPause(); await dvShow(Math.max(0, Math.min(dv.total, s)), 1); }
+// name of the road being driven on, at a point on the route
+function dvRoad(s) {
+  const [lat, lng] = dvAt(s), hd = dvHead(s); let b = null;
+  for (const x of netSnaps({ lat, lng })) { if (x.d > 25 || !dvName(x.e)) continue; const d = Math.abs(dvTurn(hd, dvBrg([NET.lat[NET.ea[x.e]], NET.lng[NET.ea[x.e]]], [NET.lat[NET.eb[x.e]], NET.lng[NET.eb[x.e]]]))); if (d > 40 && d < 140) continue; if (!b || x.d < b.d) b = x; }
+  return b ? dvName(b.e) : "";
+}
+function dvCard(html) { $("#dv-card").innerHTML = html; }
+function dvArmRows(j) {
+  return `<ul class="dv-arms">${j.arms.map((a, i) => `<li class="${a.mine ? "mine" : ""}${a.back ? " back" : ""}"><button type="button" data-dvarm="${i}" title="Look down this road">${dvArrow(a.turn)}<span><b>${dvWord(a.turn, a.back)}${a.name ? `: ${esc(a.name)}` : ""}</b>${a.mine ? `<i>Your way to ${esc(dvShort(dv.to))}</i>` : ""}${a.leads.length ? `<span class="sub">To ${esc(a.leads.join(", "))}</span>` : a.back ? "" : `<span class="sub">Local road</span>`}</span></button></li>`).join("")}</ul>`;
+}
+function dvSync() {
+  if (!dv.open || !dv.ready) return;
+  const b = $("#dv-play"); b.textContent = dv.playing ? "❚❚ Pause" : "▶ Play"; b.setAttribute("aria-label", dv.playing ? "Pause" : "Play");
+  $("#dv-seek").value = dv.pos; $("#dv-quiz").setAttribute("aria-pressed", String(dv.quiz)); $("#dv-quiz").classList.toggle("on", dv.quiz);
+  document.querySelectorAll("[data-dvspeed]").forEach((x) => { const on = x.dataset.dvspeed === dv.speed; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+  const [lat, lng] = dvAt(dv.pos);
+  dv.me.setPosition({ lat, lng }); dv.me.setIcon({ path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW, scale: 6, rotation: dvHead(dv.pos), fillColor: "#d93025", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2 }); dv.map.panTo({ lat, lng });
+  const road = dvRoad(dv.pos), mon = dv.date ? new Date(dv.date + "-01T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "";
+  $("#dv-where").textContent = `${road ? road + " · " : ""}${dvMetres(dv.total - dv.pos)} to go${mon ? ` · photo ${mon}` : ""}`;
+  const note = dv.note ? `<p class="notice">${esc(dv.note)}</p>` : "", here = dvHere(), nx = dvNext();
+  if (dv.pos >= dv.total - 1) {
+    dvCard(`${note}<p class="eyebrow">Arrived</p><h2>${esc(dvShort(dv.to))}</h2>${dv.score[1] ? `<p>You got <strong>${dv.score[0]} of ${dv.score[1]}</strong> junctions right.</p>` : ""}<div class="row"><button class="btn primary" type="button" data-dv="again">Drive again</button><button class="btn" type="button" data-dv="back">Drive back to ${esc(dvShort(dv.from))}</button></div>`); return;
+  }
+  if (dv.playing) { dvCard(`${note}<p class="eyebrow">Next junction</p>${nx ? `<h2>${esc(nx.name)}</h2><p class="sub-note">in ${dvMetres(nx.stop - dv.pos)}</p>` : `<h2>${esc(dvShort(dv.to))}</h2><p class="sub-note">No more big junctions</p>`}`); return; }
+  const j = here || nx;
+  if (!j) { dvCard(`${note}<p class="eyebrow">Paused</p><p>No more big junctions before ${esc(dvShort(dv.to))}. Drag the picture to look around.</p>`); return; }
+  const id = dv.J.indexOf(j), head = `${note}<p class="eyebrow">${here ? `Junction ${id + 1} of ${dv.J.length}` : `Next junction, in ${dvMetres(j.stop - dv.pos)}`}</p><h2>${esc(j.name)}${j.hi ? ` <span class="sub hi">${esc(j.hi)}</span>` : ""}</h2>`;
+  if (dv.quiz && here && !dv.answered.has(id)) {
+    dvCard(`${head}<p><strong>Which way to ${esc(dvShort(dv.to))}?</strong></p><div class="dv-opts">${j.arms.map((a, i) => (a.back ? "" : `<button class="btn" type="button" data-dvans="${i}">${dvArrow(a.turn)} ${dvWord(a.turn)}</button>`)).join("")}</div>`); return;
+  }
+  if (dv.quiz && !here) { dvCard(`${head}<p class="sub-note">Test mode is on, so the answer stays hidden until you get there.</p>`); return; }
+  const v = here && dv.verdict?.id === id ? `<p class="dv-verdict ${dv.verdict.ok ? "ok" : "no"}">${dv.verdict.ok ? "Right!" : "Not that way. Your way is marked below."}</p>` : "";
+  dvCard(`${head}${v}${dvArmRows(j)}${here ? `<button class="btn primary" type="button" data-dv="play">Continue ▶</button>` : ""}`);
+}
+$("#drive").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.dv === "close") { dvClose(); return; }
+  if (!dv.ready) return;
+  if (d.dv === "toggle") { if (dv.playing) { dvPause(); dvSync(); } else dvPlay(); }
+  else if (d.dv === "play") dvPlay();
+  else if (d.dv === "next") dvJump(dvNext()?.stop ?? dv.total);
+  else if (d.dv === "prev") dvJump([...dv.J].reverse().find((j) => j.stop < dv.pos - 1)?.stop ?? 0);
+  else if (d.dv === "again") { dv.score = [0, 0]; dv.answered.clear(); dv.verdict = null; dv.pos = 0; dvPlay(); }
+  else if (d.dv === "back") dvOpen(dv.to, dv.from);
+  else if (d.dv === "quiz") { dv.quiz = !dv.quiz; dv.verdict = null; if (dv.quiz) { dv.score = [0, 0]; dv.answered.clear(); } dvSync(); }
+  else if (d.dvspeed) { dv.speed = d.dvspeed; dvSync(); }
+  else if (d.dvans) { const j = dvHere(), id = dv.J.indexOf(j), ok = !!j?.arms[+d.dvans]?.mine; if (!j) return; dv.answered.add(id); dv.score[1]++; if (ok) dv.score[0]++; dv.verdict = { id, ok }; dvSync(); }
+  else if (d.dvarm) { const j = dvHere() || dvNext(), a = j?.arms[+d.dvarm]; if (a) dv.pano.setPov({ heading: a.b, pitch: 0 }); }
+});
+$("#dv-seek").addEventListener("input", () => { if (dv.ready) dvPause(); });
+$("#dv-seek").addEventListener("change", (e) => dvJump(+e.target.value));
+document.addEventListener("keydown", (e) => { if (dv.open && e.key === "Escape") { e.stopImmediatePropagation(); dvClose(); } }, true);
 
 // ---------- install as an app (Chrome shows its own prompt; iPhone uses Share → Add to Home Screen) ----------
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
